@@ -1,5 +1,5 @@
 """
-test_graph.py – Automated tests for the Sweet Crumbs approval graph.
+test_graph.py – Automated tests for the BrightPage Stationery approval graph.
 
 Day 7 student task (50%):
   1. Build the four-node graph (sales, owner_approval, operations, decline).
@@ -26,6 +26,7 @@ from graph import graph
 # ---------------------------------------------------------------------------
 DATA_CSV = "data/orders.csv"
 
+
 def row_count() -> int:
     if not os.path.exists(DATA_CSV):
         return 0
@@ -42,8 +43,10 @@ def invoke_with_approval(message: str, owner_answer: str):
         payload = result["__interrupt__"][0].value
         order   = payload["order"]
         print(f"  [INTERRUPT] {payload['question']}")
-        print(f"              {order['name']} · {order['qty']} × {order['item']} · "
-              f"{order['date']} · eggless={order['eggless']} · Rs {order['total']}")
+        print(
+            f"              {order['customer_name']} · {order['qty']} × {order['item']} · "
+            f"{order['delivery_type']} · {order['delivery_date']} · Rs {order['total']:.0f}"
+        )
         print(f"  Owner answers: {owner_answer}")
         result = graph.invoke(Command(resume=owner_answer), config)
 
@@ -54,10 +57,10 @@ def invoke_with_approval(message: str, owner_answer: str):
 # tests
 # ---------------------------------------------------------------------------
 def test_yes_path():
-    """Owner says yes → order confirmed and saved."""
+    """Owner says yes → stationery order confirmed and saved."""
     before = row_count()
     result = invoke_with_approval(
-        "I'm Ravi. I need 2 eggless plum cakes for 24 Dec.", "yes"
+        "I'm Ravi. Please book 2 spiral notebooks for home delivery on 24 Dec.", "yes"
     )
     after = row_count()
     assert result["reply"].startswith("Confirmed"), f"Unexpected reply: {result['reply']}"
@@ -70,7 +73,7 @@ def test_no_path():
     """Owner says no → polite decline, nothing saved."""
     before = row_count()
     result = invoke_with_approval(
-        "Hi I'm Priya. 3 chocolate cakes for Christmas.", "no"
+        "Hi, I'm Priya. Need 3 A4 copier paper reams for store pickup on Friday.", "no"
     )
     after = row_count()
     assert "can't confirm" in result["reply"].lower(), f"Unexpected reply: {result['reply']}"
@@ -80,11 +83,14 @@ def test_no_path():
 
 
 def test_invalid_item():
-    """'3 donuts for Friday' → Pydantic/LLM rejects at sales; owner never asked."""
+    """'2 scientific calculators for Friday' → Pydantic/LLM rejects at sales; owner never asked."""
     before = row_count()
     config = {"configurable": {"thread_id": str(uuid.uuid4())}}
     try:
-        result = graph.invoke({"message": "3 donuts for Friday"}, config)
+        result = graph.invoke(
+            {"message": "I'm Kiran. 2 scientific calculators for home delivery on Friday."},
+            config,
+        )
         if "__interrupt__" in result:
             raise AssertionError("Graph reached owner_approval with an invalid item!")
     except AssertionError:
@@ -119,22 +125,23 @@ def test_break_on_purpose_explained():
 # runner
 # ---------------------------------------------------------------------------
 TESTS = [
-    ("YES path  – order saved",        test_yes_path),
-    ("NO path   – nothing saved",      test_no_path),
+    ("YES path  – order saved",         test_yes_path),
+    ("NO path   – nothing saved",       test_no_path),
     ("Invalid item – blocked at sales", test_invalid_item),
-    ("Break-on-purpose (explained)",   test_break_on_purpose_explained),
+    ("Break-on-purpose (explained)",    test_break_on_purpose_explained),
 ]
+
 
 def main():
     print("=" * 60)
-    print("Sweet Crumbs Approval Graph – Day 7 Automated Tests")
+    print("BrightPage Stationery Approval Graph – Day 7 Automated Tests")
     print("=" * 60)
     passed = failed = 0
     for name, fn in TESTS:
         print(f"\n[TEST] {name}")
         try:
             fn()
-            print(f"  ✅ PASS")
+            print("  ✅ PASS")
             passed += 1
         except Exception as exc:
             print(f"  ❌ FAIL: {exc}")

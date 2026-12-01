@@ -1,5 +1,5 @@
 """
-app.py – Sweet Crumbs approval loop.
+app.py – BrightPage Stationery & Office Supplies approval loop.
 
 Run from DAY7/:
     python app.py
@@ -13,7 +13,7 @@ from graph import graph
 
 
 def run():
-    print("Sweet Crumbs Home Bakery – Order Approval System")
+    print("BrightPage Stationery & Office Supplies – Order Approval System")
     print("Type 'quit' to exit.\n")
 
     while True:
@@ -32,8 +32,8 @@ def run():
                 order   = payload["order"]
                 print(
                     f"\nOWNER – Approve?  "
-                    f"{order['name']} · {order['qty']} × {order['item']} · "
-                    f"{order['date']} · eggless={order['eggless']} · Rs {order['total']}"
+                    f"{order['customer_name']} · {order['qty']} × {order['item']} · "
+                    f"{order['delivery_type']} · {order['delivery_date']} · Rs {order['total']:.0f}"
                 )
                 answer = input("yes / no: ").strip()
                 result = graph.invoke(Command(resume=answer), config)
@@ -41,7 +41,7 @@ def run():
             print(f"Bot: {result['reply']}\n")
 
         except Exception as exc:
-            print("Bot: Sorry, I couldn't read that order. Please include your name, item, quantity and date.")
+            print("Bot: Sorry, I couldn't read that order. Please include your name, catalogue item, quantity, delivery/pickup, and date.")
             print(f"     (error: {exc})\n")
 
 
