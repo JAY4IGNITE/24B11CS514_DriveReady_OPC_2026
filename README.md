@@ -90,9 +90,58 @@ Repository for daily tasks, progressive agent architectures, and hands-on implem
 
 ---
 
-## Setup & API Keys
+### [DAY 7] VS Code, Hand-offs & Owner Approval
+- **Directory:** [`DAY7/`](file:///c:/Users/ramuv/AgenticAI/DAY7)
+- **Detailed Guide:** [`DAY7/README.md`](file:///c:/Users/ramuv/AgenticAI/DAY7/README.md)
+- **Entry Points:** [`app.py`](file:///c:/Users/ramuv/AgenticAI/DAY7/app.py), [`graph.py`](file:///c:/Users/ramuv/AgenticAI/DAY7/graph.py), [`tools.py`](file:///c:/Users/ramuv/AgenticAI/DAY7/tools.py), [`test_graph.py`](file:///c:/Users/ramuv/AgenticAI/DAY7/test_graph.py)
+- **Domain:** BrightPage Stationery & Office Supplies
+- **Concepts & Implementation:**
+  - **Colab to VS Code Project:** Migrated from notebooks to modular `.py` files running inside the project `.venv` with `.env` and `.gitignore`.
+  - **Typed State Hand-off:** `sales` extracts a Pydantic `StationeryOrder`, computes bulk discounts/delivery fees (`calculate_order_totals`), and passes `state["order"]` to `operations`.
+  - **Human-in-the-Loop (`interrupt` & `Command(resume=...)`):** Pauses at `owner_approval` under `InMemorySaver()` (`thread_id`), routing `yes` → `operations` (`data/orders.csv`) and `no` → `decline`.
+  - **Verification:** `test_graph.py` passes **4/4** (YES path, NO path, invalid item blocked at `sales`, and break-on-purpose double-save analysis).
 
-- **Day 1, Day 2, Day 4, Day 5 & Day 6** use **Groq API Key** (`GROQ_API_KEY`).
-- **Day 3** uses **Google Gemini API Key** (`GOOGLE_API_KEY` from [Google AI Studio](https://aistudio.google.com/app/apikey)).
-- **Google Colab:** Add `GROQ_API_KEY` / `GOOGLE_API_KEY` to Colab Secrets (the Key icon on the left sidebar) and toggle **"Notebook access"** to **ON**.
-- **Local Runs:** Managed via the single root `.env` (automatically discovered across all days via `python-dotenv`). Copy `.env.example` to `.env` and add your keys.
+---
+
+### [DAY 8] An AI Workforce with a Supervisor
+- **Directory:** [`DAY8/`](file:///c:/Users/ramuv/AgenticAI/DAY8)
+- **Detailed Guide:** [`DAY8/README.md`](file:///c:/Users/ramuv/AgenticAI/DAY8/README.md)
+- **Entry Points:** [`app.py`](file:///c:/Users/ramuv/AgenticAI/DAY8/app.py), [`team.py`](file:///c:/Users/ramuv/AgenticAI/DAY8/team.py), [`agents.py`](file:///c:/Users/ramuv/AgenticAI/DAY8/agents.py), [`tools.py`](file:///c:/Users/ramuv/AgenticAI/DAY8/tools.py), [`test_team.py`](file:///c:/Users/ramuv/AgenticAI/DAY8/test_team.py)
+- **Domain:** BrightPage Stationery & Office Supplies
+- **Concepts & Implementation:**
+  - **3-Role Team + Supervisor:** `marketing` (draft posts), `sales` (`create_agent` with `get_price`, `is_open`, `search_faq` on persistent `ChromaDB`), and `operations` (saves order + generates invoice), coordinated by `supervisor`.
+  - **Shared-State Contract (`TeamState`):** Enforced one writer per key (`order` by `sales`, `approved` by `owner_approval`, `invoice` by `operations`, `post` by `marketing`, `next` by `supervisor`).
+  - **Hybrid Routing & Loop Safety:** Deterministic code rules handle certain completion states first before falling back to `Decision` structured output; `recursion_limit=15` + `GraphRecursionError` guard prevents runaway loops.
+  - **Auditing & Verification:** Persistent logging to `team.log` and **5/5** passing sign-off tests in `test_team.py`.
+
+---
+
+### [DAY 9] Capstone: Telegram, Google Sheets & Gmail
+- **Directory:** [`DAY9/`](file:///c:/Users/ramuv/AgenticAI/DAY9)
+- **Detailed Guide:** [`DAY9/README.md`](file:///c:/Users/ramuv/AgenticAI/DAY9/README.md)
+- **Entry Points:** [`bot.py`](file:///c:/Users/ramuv/AgenticAI/DAY9/bot.py), [`team.py`](file:///c:/Users/ramuv/AgenticAI/DAY9/team.py), [`agents.py`](file:///c:/Users/ramuv/AgenticAI/DAY9/agents.py), [`tools.py`](file:///c:/Users/ramuv/AgenticAI/DAY9/tools.py), [`test_day9.py`](file:///c:/Users/ramuv/AgenticAI/DAY9/test_day9.py)
+- **Domain:** BrightPage Stationery & Office Supplies
+- **Concepts & Implementation:**
+  - **Adapter Architecture:** Kept `team.py` unchanged while plugging in Telegram (`bot.py`), Google Sheets (`gspread`), and Gmail (`smtplib.SMTP_SSL`) adapters.
+  - **Async Telegram Front Door:** `python-telegram-bot` v22.8 with `/start`, `/myid`, `/menu`, `asyncio.to_thread(run_team, ...)` non-blocking execution, `OWNER_CHAT_ID` verification + `"Owner:"` spoofing guard, and inline `Approve` / `Decline` buttons (`CallbackQueryHandler`).
+  - **Resilient Storage & Email:** `save_order()` writes to Google Sheets via service account (`credentials.json` + `SHEET_ID`) with automatic fallback to `data/orders.csv`, and `operations()` emails the invoice copy to `OWNER_EMAIL`.
+  - **Verification:** `test_day9.py` passes **6/6** scenarios cleanly.
+
+---
+
+## Setup & Virtual Environment
+
+- **Python Virtual Environment (`.venv`):**
+  ```powershell
+  cd C:\Users\ramuv\AgenticAI
+  .venv\Scripts\Activate.ps1
+  # Or install dependencies into a new venv:
+  python -m venv .venv
+  .venv\Scripts\pip install -r requirements.txt
+  ```
+- **API Keys & Secrets (`.env`):**
+  - **Day 1, Day 2, Day 4–9** use **Groq API Key** (`GROQ_API_KEY`).
+  - **Day 3** uses **Google Gemini API Key** (`GOOGLE_API_KEY` from [Google AI Studio](https://aistudio.google.com/app/apikey)).
+  - **Day 9** additionally uses `TELEGRAM_BOT_TOKEN`, `OWNER_CHAT_ID`, `SHEET_ID`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`, `OWNER_EMAIL` (see [`DAY9/.env.example`](file:///c:/Users/ramuv/AgenticAI/DAY9/.env.example)) and `credentials.json` (excluded via `.gitignore`).
+  - **Google Colab (Days 1–6):** Add `GROQ_API_KEY` / `GOOGLE_API_KEY` to Colab Secrets and toggle **"Notebook access"** to **ON**.
+  - **Local Runs:** Managed via the root `.env` (automatically discovered across all days via `python-dotenv`). Copy `.env.example` to `.env` and add your keys.
