@@ -131,10 +131,14 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 def main() -> None:
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    token = (
+        os.environ.get("TELEGRAM_BOT_TOKEN")
+        or os.environ.get("TELEGRAM_TOKEN")
+        or ""
+    ).strip()
     if not token:
         raise RuntimeError(
-            "TELEGRAM_BOT_TOKEN is missing from .env. Get one from @BotFather on Telegram."
+            "TELEGRAM_BOT_TOKEN (or TELEGRAM_TOKEN) is missing from .env. Get one from @BotFather on Telegram."
         )
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))

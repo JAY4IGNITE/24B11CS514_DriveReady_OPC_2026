@@ -50,6 +50,8 @@ def supervisor(state: TeamState) -> dict:
         nxt, why = "FINISH", "post drafted"
     elif "sales" in done and not state.get("order"):
         nxt, why = "FINISH", "customer answered"
+    elif state.get("order") and "operations" not in done:
+        nxt, why = "operations", "complete order ready"
     # 2. Model judgement for routing
     else:
         summary = {
